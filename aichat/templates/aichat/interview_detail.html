@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试详情 - TalentScope</title>
+    {% load interview_filters %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-completed {
+            background-color: #10b981;
+        }
+        .status-incomplete {
+            background-color: #f59e0b;
+        }
+        .status-interrupted {
+            background-color: #ef4444;
+        }
+        .qa-item {
+            border-left: 3px solid #e5e7eb;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .qa-item:hover {
+            border-left-color: #3b82f6;
+        }
+        .collapsible {
+            transition: all 0.3s ease;
+        }
+        .collapsible-content {
+            max-height: none;
+            overflow: visible;
+            transition: max-height 0.3s ease;
+        }
+        .collapsible-content.collapsed {
+            max-height: 0;
+            overflow: hidden;
+        }
+        .toggle-btn {
+            cursor: pointer;
+            user-select: none;
+        }
+        .toggle-btn:hover {
+            opacity: 0.8;
+        }
+        .markdown-content {
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .markdown-content h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        .markdown-content h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        .markdown-content h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+        .markdown-content h4 {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+        .markdown-content p {
+            margin-bottom: 1rem;
+            color: #6b7280;
+        }
+        .markdown-content ul {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+        .markdown-content li {
+            margin-bottom: 0.5rem;
+            color: #6b7280;
+        }
+        .markdown-content strong {
+            font-weight: bold;
+            color: #374151;
+        }
+        .markdown-content em {
+            font-style: italic;
+            color: #6b7280;
+        }
+        .content-section {
+            max-height: none;
+            overflow: visible;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fa fa-file-text mr-2"></i>面试详情</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button id="userDropdownBtn" class="flex items-center space-x-2 text-white hover:text-gray-200 focus:outline-none">
+                        <span class="text-sm font-medium">{{ user.username }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- 下拉菜单 -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                        <a href="{% url 'chat' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-comments mr-2"></i>面试
+                        </a>
+                        <a href="{% url 'interview_history' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-history mr-2"></i>历史记录
+                        </a>
+                        <a href="{% url 'resume' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-file-text mr-2"></i>我的简历
+                        </a>
+                        <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-sign-out mr-2"></i>退出登录
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4">
+        <!-- 返回按钮 -->
+        <div class="mb-6">
+            <a href="{% url 'interview_history' %}" class="inline-flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+                <i class="fa fa-arrow-left mr-2"></i>返回历史记录
+            </a>
+        </div>
+
+        <!-- 面试基本信息 -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="p-4 border-b">
+                <h2 class="text-xl font-semibold">面试基本信息</h2>
+            </div>
+            <div class="p-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-600">会话ID</p>
+                        <p class="font-medium">{{ interview.session_id }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">状态</p>
+                        <div class="flex items-center">
+                            <span class="status-indicator {% if interview.is_completed %}status-completed{% elif interview.is_interrupted %}status-interrupted{% else %}status-incomplete{% endif %}"></span>
+                            <span>{% if interview.is_completed %}已完成{% elif interview.is_interrupted %}中途退出{% else %}进行中{% endif %}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">开始时间</p>
+                        <p class="font-medium">{{ interview.created_at|date:"Y-m-d H:i:s" }}</p>
+                    </div>
+                    {% if interview.is_completed and interview.completed_at %}
+                    <div>
+                        <p class="text-sm text-gray-600">完成时间</p>
+                        <p class="font-medium">{{ interview.completed_at|date:"Y-m-d H:i:s" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">面试时长</p>
+                        <p class="font-medium">{{ interview.duration_minutes }}分钟</p>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="text-sm text-gray-600">总轮次</p>
+                        <p class="font-medium">{{ interview.total_rounds }}</p>
+                    </div>
+                    {% if interview.is_completed and interview.overall_score %}
+                    <div>
+                        <p class="text-sm text-gray-600">总体评分</p>
+                        <div class="flex items-center">
+                            <i class="fa fa-star text-yellow-500 mr-1"></i>
+                            <span class="font-medium">{{ interview.overall_score|floatformat:1 }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 面试问答记录 -->
+        {% if interview.qa_pairs %}
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-semibold">面试问答记录</h2>
+                <button class="toggle-btn text-blue-500 hover:text-blue-700" onclick="toggleSection('qa-section')">
+                    <i class="fa fa-chevron-up" id="qa-section-icon"></i>
+                </button>
+            </div>
+            <div class="p-4 collapsible-content content-section" id="qa-section">
+                {% for qa in interview.qa_pairs %}
+                <div class="qa-item">
+                    <div class="mb-3">
+                        <h4 class="font-medium text-blue-600 mb-2">
+                            <i class="fa fa-question-circle mr-2"></i>问题 {{ forloop.counter }}
+                        </h4>
+                        <p class="text-gray-800">{{ qa.0 }}</p>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-green-600 mb-2">
+                            <i class="fa fa-comment mr-2"></i>回答
+                        </h4>
+                        <p class="text-gray-800">{{ qa.1 }}</p>
+                    </div>
+                    
+                    {% if forloop.counter0 < interview.audio_summaries|length and interview.audio_summaries|get_item:forloop.counter0 %}
+                    <div class="mt-3 p-3 bg-gray-50 rounded">
+                        <h5 class="font-medium text-purple-600 mb-1">
+                            <i class="fa fa-microphone mr-2"></i>音频分析
+                        </h5>
+                        <p class="text-sm text-gray-700">{{ interview.audio_summaries|get_item:forloop.counter0 }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if forloop.counter0 < interview.video_summaries|length and interview.video_summaries|get_item:forloop.counter0 %}
+                    <div class="mt-3 p-3 bg-gray-50 rounded">
+                        <h5 class="font-medium text-orange-600 mb-1">
+                            <i class="fa fa-video-camera mr-2"></i>视频分析
+                        </h5>
+                        <p class="text-sm text-gray-700">{{ interview.video_summaries|get_item:forloop.counter0 }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 详细分析结果 -->
+        {% if interview.is_completed and interview.detailed_analysis %}
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-semibold">详细分析结果</h2>
+                <button class="toggle-btn text-blue-500 hover:text-blue-700" onclick="toggleSection('analysis-section')">
+                    <i class="fa fa-chevron-up" id="analysis-section-icon"></i>
+                </button>
+            </div>
+            <div class="p-4 collapsible-content content-section" id="analysis-section">
+                {% if interview.strengths %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium text-green-600 mb-3">
+                        <i class="fa fa-thumbs-up mr-2"></i>优势分析
+                    </h3>
+                    <ul class="space-y-2">
+                        {% for strength in interview.strengths %}
+                        <li class="flex items-start">
+                            <i class="fa fa-check text-green-500 mr-2 mt-1"></i>
+                            <span>{{ strength }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if interview.weaknesses %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium text-red-600 mb-3">
+                        <i class="fa fa-exclamation-triangle mr-2"></i>不足分析
+                    </h3>
+                    <ul class="space-y-2">
+                        {% for weakness in interview.weaknesses %}
+                        <li class="flex items-start">
+                            <i class="fa fa-times text-red-500 mr-2 mt-1"></i>
+                            <span>{{ weakness }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if interview.suggestions %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium text-blue-600 mb-3">
+                        <i class="fa fa-lightbulb-o mr-2"></i>改进建议
+                    </h3>
+                    <ul class="space-y-2">
+                        {% for suggestion in interview.suggestions %}
+                        <li class="flex items-start">
+                            <i class="fa fa-arrow-right text-blue-500 mr-2 mt-1"></i>
+                            <span>{{ suggestion }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- 评分详情 -->
+                <div class="mt-6 p-4 bg-gray-50 rounded">
+                    <h3 class="text-lg font-medium text-gray-800 mb-3">评分详情</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {% if interview.detailed_analysis.overall_score %}
+                        <div class="text-center p-3 bg-white rounded shadow">
+                            <div class="text-2xl font-bold text-blue-600">{{ interview.detailed_analysis.overall_score|floatformat:1 }}</div>
+                            <div class="text-sm text-gray-600">总体评分</div>
+                        </div>
+                        {% endif %}
+                        {% if interview.detailed_analysis.technical_competency %}
+                        <div class="text-center p-3 bg-white rounded shadow">
+                            <div class="text-2xl font-bold text-green-600">{{ interview.detailed_analysis.technical_competency|floatformat:1 }}</div>
+                            <div class="text-sm text-gray-600">技术能力</div>
+                        </div>
+                        {% endif %}
+                        {% if interview.detailed_analysis.communication_skills %}
+                        <div class="text-center p-3 bg-white rounded shadow">
+                            <div class="text-2xl font-bold text-purple-600">{{ interview.detailed_analysis.communication_skills|floatformat:1 }}</div>
+                            <div class="text-sm text-gray-600">沟通能力</div>
+                        </div>
+                        {% endif %}
+                        {% if interview.detailed_analysis.problem_solving %}
+                        <div class="text-center p-3 bg-white rounded shadow">
+                            <div class="text-2xl font-bold text-orange-600">{{ interview.detailed_analysis.problem_solving|floatformat:1 }}</div>
+                            <div class="text-sm text-gray-600">问题解决</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 完整分析报告 -->
+                <div class="mt-6 p-4 bg-gray-50 rounded">
+                    <h3 class="text-lg font-medium text-gray-800 mb-3">完整分析报告</h3>
+                    <div class="markdown-content" id="analysis-markdown">
+                        <!-- 这里将通过JavaScript处理数据 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 简历内容 -->
+        {% if interview.resume_content %}
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-semibold">简历内容</h2>
+                <button class="toggle-btn text-blue-500 hover:text-blue-700" onclick="toggleSection('resume-section')">
+                    <i class="fa fa-chevron-up" id="resume-section-icon"></i>
+                </button>
+            </div>
+            <div class="p-4 collapsible-content content-section" id="resume-section">
+                <div class="markdown-content" id="resume-markdown">
+                    {{ interview.resume_content }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 职位要求 -->
+        {% if interview.job_requirements %}
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-semibold">职位要求</h2>
+                <button class="toggle-btn text-blue-500 hover:text-blue-700" onclick="toggleSection('job-section')">
+                    <i class="fa fa-chevron-up" id="job-section-icon"></i>
+                </button>
+            </div>
+            <div class="p-4 collapsible-content content-section" id="job-section">
+                <div class="markdown-content" id="job-markdown">
+                    {{ interview.job_requirements }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <script>
+        // 面试详情数据
+        const interviewData = {
+            detailed_analysis: {% if interview.detailed_analysis %}{{ interview.detailed_analysis|safe }}{% else %}null{% endif %}
+        };
+
+        // 用户下拉菜单
+        const userDropdownBtn = document.getElementById('userDropdownBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        
+        userDropdownBtn.addEventListener('click', function() {
+            userDropdown.classList.toggle('hidden');
+        });
+        
+        // 点击外部关闭下拉菜单
+        document.addEventListener('click', function(event) {
+            if (!userDropdownBtn.contains(event.target)) {
+                userDropdown.classList.add('hidden');
+            }
+        });
+
+        // 收起/展开功能
+        function toggleSection(sectionId) {
+            const content = document.getElementById(sectionId);
+            const icon = document.getElementById(sectionId + '-icon');
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                icon.className = 'fa fa-chevron-up';
+            } else {
+                content.classList.add('collapsed');
+                icon.className = 'fa fa-chevron-down';
+            }
+        }
+
+        // 提取分析内容
+        function extractAnalysisContent(data) {
+            console.log('extractAnalysisContent input:', data);
+            console.log('extractAnalysisContent input type:', typeof data);
+            
+            if (typeof data === 'string') {
+                // 如果是字符串，尝试解析JSON
+                try {
+                    data = JSON.parse(data);
+                    console.log('Parsed JSON data:', data);
+                } catch (e) {
+                    console.log('Failed to parse JSON, treating as string:', e);
+                    // 如果不是JSON，直接返回字符串
+                    return data;
+                }
+            }
+            
+            if (data && typeof data === 'object') {
+                console.log('Processing object data:', data);
+                
+                // 优先提取 analysis_content
+                if (data.analysis_content) {
+                    console.log('Found analysis_content:', data.analysis_content);
+                    return data.analysis_content;
+                }
+                
+                // 检查嵌套的 detailed_analysis 字段
+                if (data.detailed_analysis && typeof data.detailed_analysis === 'object') {
+                    console.log('Found nested detailed_analysis:', data.detailed_analysis);
+                    if (data.detailed_analysis.analysis_content) {
+                        console.log('Found nested analysis_content:', data.detailed_analysis.analysis_content);
+                        return data.detailed_analysis.analysis_content;
+                    }
+                    if (data.detailed_analysis.detailed_analysis) {
+                        console.log('Found nested detailed_analysis.detailed_analysis:', data.detailed_analysis.detailed_analysis);
+                        return data.detailed_analysis.detailed_analysis;
+                    }
+                    if (data.detailed_analysis.behavioral_analysis) {
+                        console.log('Found nested behavioral_analysis:', data.detailed_analysis.behavioral_analysis);
+                        return data.detailed_analysis.behavioral_analysis;
+                    }
+                }
+                
+                // 备用字段
+                if (data.detailed_analysis) {
+                    console.log('Found detailed_analysis:', data.detailed_analysis);
+                    return data.detailed_analysis;
+                }
+                if (data.behavioral_analysis) {
+                    console.log('Found behavioral_analysis:', data.behavioral_analysis);
+                    return data.behavioral_analysis;
+                }
+                
+                // 如果没有找到特定字段，返回整个对象的字符串表示
+                console.log('No specific field found, returning object string');
+                return JSON.stringify(data, null, 2);
+            }
+            
+            console.log('No valid data found, returning default message');
+            return '暂无分析内容';
+        }
+
+        // Markdown转换函数
+        function convertMarkdown(text) {
+            if (!text || typeof text !== 'string') return '';
+            
+            // 处理转义字符，将 \n 转换为实际的换行符
+            text = text.replace(/\\n/g, '\n');
+            
+            // 清理文本，移除多余的空白字符
+            text = text.trim();
+            
+            let lines = text.split('\n');
+            let html = '';
+            let inList = false;
+            let listType = '';
+            
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+                let processed = false;
+                
+                // 处理标题
+                if (line.match(/^#### /)) {
+                    if (inList) {
+                        html += `</${listType}>`;
+                        inList = false;
+                    }
+                    html += `<h4>${line.replace(/^#### /, '').trim()}</h4>`;
+                    processed = true;
+                } else if (line.match(/^### /)) {
+                    if (inList) {
+                        html += `</${listType}>`;
+                        inList = false;
+                    }
+                    html += `<h3>${line.replace(/^### /, '').trim()}</h3>`;
+                    processed = true;
+                } else if (line.match(/^## /)) {
+                    if (inList) {
+                        html += `</${listType}>`;
+                        inList = false;
+                    }
+                    html += `<h2>${line.replace(/^## /, '').trim()}</h2>`;
+                    processed = true;
+                } else if (line.match(/^# /)) {
+                    if (inList) {
+                        html += `</${listType}>`;
+                        inList = false;
+                    }
+                    html += `<h1>${line.replace(/^# /, '').trim()}</h1>`;
+                    processed = true;
+                }
+                // 处理无序列表
+                else if (line.match(/^- /)) {
+                    if (!inList || listType !== 'ul') {
+                        if (inList && listType !== 'ul') {
+                            html += `</${listType}>`;
+                        }
+                        html += '<ul>';
+                        inList = true;
+                        listType = 'ul';
+                    }
+                    let listContent = line.replace(/^- /, '').trim();
+                    listContent = listContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    listContent = listContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                    html += `<li>${listContent}</li>`;
+                    processed = true;
+                }
+                // 处理有序列表
+                else if (line.match(/^\d+\. /)) {
+                    if (!inList || listType !== 'ol') {
+                        if (inList && listType !== 'ol') {
+                            html += `</${listType}>`;
+                        }
+                        html += '<ol>';
+                        inList = true;
+                        listType = 'ol';
+                    }
+                    let listContent = line.replace(/^\d+\. /, '').trim();
+                    listContent = listContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    listContent = listContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                    html += `<li>${listContent}</li>`;
+                    processed = true;
+                }
+                // 处理空行
+                else if (line.trim() === '') {
+                    if (inList) {
+                        html += `</${listType}>`;
+                        inList = false;
+                        listType = '';
+                    }
+                    processed = true;
+                }
+                // 处理普通段落
+                else if (line.trim() !== '') {
+                    if (inList) {
+                        html += `</${listType}>`;
+                        inList = false;
+                        listType = '';
+                    }
+                    let paragraphContent = line.trim();
+                    paragraphContent = paragraphContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    paragraphContent = paragraphContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                    html += `<p>${paragraphContent}</p>`;
+                    processed = true;
+                }
+            }
+            
+            // 关闭未闭合的列表
+            if (inList) {
+                html += `</${listType}>`;
+            }
+            
+            return html;
+        }
+
+        // 页面加载完成后处理Markdown
+        document.addEventListener('DOMContentLoaded', function() {
+            // 调试信息
+            console.log('interviewData:', interviewData);
+            console.log('detailed_analysis:', interviewData.detailed_analysis);
+            console.log('typeof detailed_analysis:', typeof interviewData.detailed_analysis);
+            
+            // 处理分析报告的Markdown
+            const analysisMarkdown = document.getElementById('analysis-markdown');
+            if (analysisMarkdown && interviewData.detailed_analysis) {
+                const analysisContent = extractAnalysisContent(interviewData.detailed_analysis);
+                console.log('extracted content:', analysisContent);
+                const convertedContent = convertMarkdown(analysisContent);
+                console.log('converted content:', convertedContent);
+                if (convertedContent) {
+                    analysisMarkdown.innerHTML = convertedContent;
+                }
+            } else {
+                console.log('analysisMarkdown element:', analysisMarkdown);
+                console.log('interviewData.detailed_analysis:', interviewData.detailed_analysis);
+            }
+
+            // 处理简历内容的Markdown
+            const resumeMarkdown = document.getElementById('resume-markdown');
+            if (resumeMarkdown) {
+                // 获取原始文本内容（去除HTML标签）
+                const originalText = resumeMarkdown.textContent || resumeMarkdown.innerText;
+                const convertedContent = convertMarkdown(originalText);
+                if (convertedContent) {
+                    resumeMarkdown.innerHTML = convertedContent;
+                }
+            }
+
+            // 处理职位要求的Markdown
+            const jobMarkdown = document.getElementById('job-markdown');
+            if (jobMarkdown) {
+                // 获取原始文本内容（去除HTML标签）
+                const originalText = jobMarkdown.textContent || jobMarkdown.innerText;
+                const convertedContent = convertMarkdown(originalText);
+                if (convertedContent) {
+                    jobMarkdown.innerHTML = convertedContent;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

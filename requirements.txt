@@ -1,0 +1,59 @@
+# Web框架
+Django
+channels
+
+# AI和机器学习
+langchain
+langgraph
+openai
+dashscope
+
+# 音频处理
+sounddevice
+soundfile
+pydub
+librosa
+pyttsx3
+
+# 视频和图像处理
+opencv-python
+
+# 向量数据库和搜索
+sentence-transformers
+faiss-cpu
+transformers
+
+# 文档处理
+python-docx
+pdfplumber
+
+# 网络请求和HTML解析
+requests
+beautifulsoup4
+
+# 环境变量
+python-dotenv
+
+# 数值计算和科学计算
+numpy
+pandas
+
+# 数据验证
+pydantic
+
+# JSON和序列化
+pickle-mixin
+
+# 系统和路径处理
+pathlib2; python_version<"3.4"
+
+# 开发和调试
+typing-extensions
+
+# 其他核心依赖
+Pillow
+scikit-learn
+torch
+torchvision
+torchaudio
+

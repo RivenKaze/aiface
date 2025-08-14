@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑简历 - TalentScope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .editor-textarea {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            line-height: 1.6;
+            resize: vertical;
+        }
+        .markdown-preview {
+            line-height: 1.8;
+        }
+        .markdown-preview h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        .markdown-preview h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        .markdown-preview h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+        .markdown-preview p {
+            margin-bottom: 1rem;
+            color: #6b7280;
+        }
+        .markdown-preview ul {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+        .markdown-preview li {
+            margin-bottom: 0.5rem;
+            color: #6b7280;
+        }
+        .markdown-preview strong {
+            font-weight: bold;
+            color: #374151;
+        }
+        .markdown-preview em {
+            font-style: italic;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fa fa-edit mr-2"></i>编辑简历</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button id="userDropdownBtn" class="flex items-center space-x-2 text-white hover:text-gray-200 focus:outline-none">
+                        <span class="text-sm font-medium">{{ user.username }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- 下拉菜单 -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                        <a href="{% url 'chat' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-comments mr-2"></i>面试
+                        </a>
+                        <a href="{% url 'interview_history' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-history mr-2"></i>历史记录
+                        </a>
+                        <a href="{% url 'resume' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-file-text mr-2"></i>我的简历
+                        </a>
+                        <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-sign-out mr-2"></i>退出登录
+                        </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <div class="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- 页面标题 -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">编辑简历</h2>
+            <p class="text-gray-600">使用Markdown格式编写您的专业简历</p>
+        </div>
+        
+        <!-- 编辑区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 编辑区域 -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-gradient-to-r from-green-500 to-blue-600 px-6 py-4">
+                    <div class="flex items-center">
+                        <i class="fa fa-edit text-white text-xl mr-3"></i>
+                        <h3 class="text-white font-semibold">编辑区域</h3>
+                    </div>
+                </div>
+                
+                <form method="POST" class="p-6">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label for="resume_content" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fa fa-file-text mr-2"></i>简历内容
+                            </label>
+                            <textarea 
+                                id="resume_content" 
+                                name="resume_content" 
+                                rows="25" 
+                                class="editor-textarea w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                placeholder="# 个人简历
+
+## 基本信息
+- **姓名**: 您的姓名
+- **邮箱**: your.email@example.com
+- **电话**: 138-0000-0000
+
+## 教育背景
+### 大学名称 (2020-2024)
+- 专业: 计算机科学与技术
+- 学位: 学士学位
+
+## 工作经验
+### 公司名称 (2024-至今)
+**职位**: 软件工程师
+- 负责项目A的开发与维护
+- 参与团队协作，完成功能模块
+
+## 技能特长
+- **编程语言**: Python, JavaScript, Java
+- **框架**: Django, React, Spring Boot
+- **其他**: Git, Docker, Linux
+
+## 项目经验
+### 项目名称
+- 项目描述和您的贡献
+- 使用的技术栈
+- 项目成果
+
+## 自我评价
+您的个人特点和职业目标...">{{ resume_content }}</textarea>
+                        </div>
+                        
+                        <!-- Markdown 提示 -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="text-sm font-semibold text-blue-800 mb-2">
+                                <i class="fa fa-info-circle mr-1"></i>Markdown 格式提示
+                            </h4>
+                            <div class="text-sm text-blue-700 space-y-1">
+                                <div><code>#</code> 一级标题</div>
+                                <div><code>##</code> 二级标题</div>
+                                <div><code>**粗体**</code> 或 <code>*斜体*</code></div>
+                                <div><code>- 项目</code> 无序列表</div>
+                                <div><code>1. 项目</code> 有序列表</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 底部按钮 -->
+                    <div class="flex justify-between items-center pt-6 border-t border-gray-200 mt-6">
+                        <a href="{% url 'resume' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                            <i class="fa fa-times mr-2"></i>
+                            取消
+                        </a>
+                        
+                        <button type="submit" class="inline-flex items-center px-6 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors shadow-md">
+                            <i class="fa fa-save mr-2"></i>
+                            保存简历
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 预览区域 -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-gradient-to-r from-purple-500 to-pink-600 px-6 py-4">
+                    <div class="flex items-center">
+                        <i class="fa fa-eye text-white text-xl mr-3"></i>
+                        <h3 class="text-white font-semibold">实时预览</h3>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div id="preview-content" class="markdown-preview min-h-[600px]">
+                        {% if resume_content %}
+                            {{ resume_content|linebreaks }}
+                        {% else %}
+                            <div class="text-center py-12 text-gray-500">
+                                <i class="fa fa-eye-slash text-4xl mb-4"></i>
+                                <p>在左侧编辑区域输入内容，这里将显示预览效果</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdownBtn = document.getElementById('userDropdownBtn');
+            const dropdown = document.getElementById('userDropdown');
+            const textarea = document.getElementById('resume_content');
+            const preview = document.getElementById('preview-content');
+            
+            // 下拉菜单功能
+            dropdownBtn.addEventListener('click', function() {
+                dropdown.classList.toggle('hidden');
+            });
+            
+            // 点击外部关闭下拉菜单
+            document.addEventListener('click', function(event) {
+                if (!dropdownBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+            
+            // 实时预览功能
+            textarea.addEventListener('input', function() {
+                const content = this.value;
+                if (content.trim()) {
+                    // 改进的Markdown转换
+                    let lines = content.split('\n');
+                    let html = '';
+                    let inList = false;
+                    let listType = '';
+                    
+                    for (let i = 0; i < lines.length; i++) {
+                        let line = lines[i];
+                        let processed = false;
+                        
+                        // 处理标题
+                        if (line.match(/^### /)) {
+                            if (inList) {
+                                html += `</${listType}>`;
+                                inList = false;
+                            }
+                            html += `<h3>${line.replace(/^### /, '')}</h3>`;
+                            processed = true;
+                        } else if (line.match(/^## /)) {
+                            if (inList) {
+                                html += `</${listType}>`;
+                                inList = false;
+                            }
+                            html += `<h2>${line.replace(/^## /, '')}</h2>`;
+                            processed = true;
+                        } else if (line.match(/^# /)) {
+                            if (inList) {
+                                html += `</${listType}>`;
+                                inList = false;
+                            }
+                            html += `<h1>${line.replace(/^# /, '')}</h1>`;
+                            processed = true;
+                        }
+                        // 处理无序列表
+                        else if (line.match(/^- /)) {
+                            if (!inList || listType !== 'ul') {
+                                if (inList && listType !== 'ul') {
+                                    html += `</${listType}>`;
+                                }
+                                html += '<ul>';
+                                inList = true;
+                                listType = 'ul';
+                            }
+                            let listContent = line.replace(/^- /, '');
+                            listContent = listContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                            listContent = listContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                            html += `<li>${listContent}</li>`;
+                            processed = true;
+                        }
+                        // 处理有序列表
+                        else if (line.match(/^\d+\. /)) {
+                            if (!inList || listType !== 'ol') {
+                                if (inList && listType !== 'ol') {
+                                    html += `</${listType}>`;
+                                }
+                                html += '<ol>';
+                                inList = true;
+                                listType = 'ol';
+                            }
+                            let listContent = line.replace(/^\d+\. /, '');
+                            listContent = listContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                            listContent = listContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                            html += `<li>${listContent}</li>`;
+                            processed = true;
+                        }
+                        // 处理空行
+                        else if (line.trim() === '') {
+                            if (inList) {
+                                html += `</${listType}>`;
+                                inList = false;
+                                listType = '';
+                            }
+                            processed = true;
+                        }
+                        // 处理普通段落
+                        else if (line.trim() !== '') {
+                            if (inList) {
+                                html += `</${listType}>`;
+                                inList = false;
+                                listType = '';
+                            }
+                            let paragraphContent = line;
+                            paragraphContent = paragraphContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                            paragraphContent = paragraphContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                            html += `<p>${paragraphContent}</p>`;
+                            processed = true;
+                        }
+                    }
+                    
+                    // 关闭未闭合的列表
+                    if (inList) {
+                        html += `</${listType}>`;
+                    }
+                    
+                    preview.innerHTML = html;
+                } else {
+                    preview.innerHTML = `
+                        <div class="text-center py-12 text-gray-500">
+                            <i class="fa fa-eye-slash text-4xl mb-4"></i>
+                            <p>在左侧编辑区域输入内容，这里将显示预览效果</p>
+                        </div>
+                    `;
+                }
+            });
+            
+            // 自动调整文本框高度
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.max(this.scrollHeight, 600) + 'px';
+            });
+            
+            // 页面加载时触发一次预览更新
+            if (textarea.value.trim()) {
+                textarea.dispatchEvent(new Event('input'));
+            }
+        });
+    </script>
+</body>
+</html>

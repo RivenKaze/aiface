@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - TalentScope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .register-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .form-container {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen register-container flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="form-container rounded-lg shadow-2xl p-8">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa fa-user-plus text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">创建账号</h1>
+                <p class="text-gray-600 mt-2">加入TalentScope</p>
+            </div>
+
+            {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                        <div class="p-3 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="p-3 bg-red-100 text-red-700 rounded-lg">
+                        <p class="font-semibold mb-2">请修正以下错误：</p>
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <p class="text-sm">{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fa fa-user mr-2"></i>用户名
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.password1.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fa fa-lock mr-2"></i>密码
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.password1.errors.0 }}</p>
+                    {% endif %}
+                    <div class="text-xs text-gray-500 mt-1">
+                        <ul class="list-disc list-inside">
+                            <li>密码至少包含8个字符</li>
+                            <li>不能是纯数字</li>
+                            <li>不能与用户名太相似</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="{{ form.password2.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fa fa-check-circle mr-2"></i>确认密码
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.password2.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 px-4 rounded-lg hover:from-blue-600 hover:to-purple-600 transition-all duration-200 font-semibold shadow-lg">
+                    <i class="fa fa-user-plus mr-2"></i>创建账号
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">
+                    已有账号？
+                    <a href="{% url 'login' %}" class="text-blue-500 hover:text-blue-600 font-semibold">
+                        立即登录
+                    </a>
+                </p>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <div class="text-center text-sm text-gray-500">
+                    <p><i class="fa fa-shield mr-1"></i>安全注册，保护您的隐私</p>
+                    <p class="mt-1"><i class="fa fa-copyright mr-1"></i>2025 TalentScope</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 为Django表单字段添加样式
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
+            inputs.forEach(input => {
+                input.className = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+                input.placeholder = input.placeholder || '请输入' + input.name;
+            });
+        });
+    </script>
+</body>
+</html>

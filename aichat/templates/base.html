@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TalentScope{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        .main-content {
+            transition: margin-left 0.3s ease-in-out;
+        }
+        .main-content.expanded {
+            margin-left: 0;
+        }
+        @media (min-width: 768px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 280px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 侧边导航栏 -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 h-full w-70 bg-gradient-to-b from-blue-600 to-purple-600 text-white shadow-lg z-50">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-xl font-bold">
+                    <i class="fa fa-telescope mr-2"></i>TalentScope
+                </h1>
+                <button id="sidebar-toggle" class="text-white hover:text-gray-200">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="space-y-4">
+                <a href="{% url 'chat' %}" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors {% if request.resolver_match.url_name == 'chat' %}bg-blue-700 text-white{% endif %}">
+                    <i class="fa fa-video-camera mr-3"></i>
+                                            <span>智能面试</span>
+                </a>
+                <a href="{% url 'resume' %}" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors {% if request.resolver_match.url_name == 'resume' %}bg-blue-700 text-white{% endif %}">
+                    <i class="fa fa-file-text mr-3"></i>
+                    <span>我的简历</span>
+                </a>
+                <a href="{% url 'resume_edit' %}" class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors {% if request.resolver_match.url_name == 'resume_edit' %}bg-blue-700 text-white{% endif %}">
+                    <i class="fa fa-edit mr-3"></i>
+                    <span>编辑简历</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 用户信息 -->
+        <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-blue-500">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-600 mr-3">
+                    <i class="fa fa-user"></i>
+                </div>
+                <div>
+                    <div class="font-semibold">{{ user.username }}</div>
+                    <div class="text-sm text-blue-200">{{ user.email }}</div>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="block mt-3 text-sm text-blue-200 hover:text-white transition-colors">
+                <i class="fa fa-sign-out mr-1"></i>退出登录
+            </a>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div id="main-content" class="main-content min-h-screen">
+        <!-- 移动端顶部栏 -->
+        <div class="md:hidden bg-white shadow-sm p-4 flex items-center justify-between">
+            <button id="mobile-sidebar-toggle" class="text-gray-600">
+                <i class="fa fa-bars"></i>
+            </button>
+            <h1 class="text-lg font-semibold">{% block mobile_title %}{% endblock %}</h1>
+            <div></div>
+        </div>
+
+        <!-- 桌面端顶部栏 -->
+        <div class="hidden md:flex bg-white shadow-sm p-4 items-center justify-between">
+            <div class="flex items-center">
+                <button id="desktop-sidebar-toggle" class="text-gray-600 mr-4">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <h1 class="text-xl font-semibold">{% block desktop_title %}{% endblock %}</h1>
+            </div>
+            <div class="text-sm text-gray-500">
+                <i class="fa fa-user mr-1"></i>{{ user.username }}
+            </div>
+        </div>
+
+        <!-- 页面内容 -->
+        <div class="p-6">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        // 侧边栏切换功能
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const mobileSidebarToggle = document.getElementById('mobile-sidebar-toggle');
+        const desktopSidebarToggle = document.getElementById('desktop-sidebar-toggle');
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // 移动端侧边栏切换
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', toggleSidebar);
+        }
+
+        if (mobileSidebarToggle) {
+            mobileSidebarToggle.addEventListener('click', toggleSidebar);
+        }
+
+        // 桌面端侧边栏切换
+        if (desktopSidebarToggle) {
+            desktopSidebarToggle.addEventListener('click', toggleSidebar);
+        }
+
+        // 页面特定的JavaScript
+        {% block extra_js %}{% endblock %}
+    </script>
+</body>
+</html>

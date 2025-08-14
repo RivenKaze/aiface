@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的简历 - TalentScope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .prose {
+            line-height: 1.8;
+        }
+        .prose h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        .prose h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        .prose h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+        .prose p {
+            margin-bottom: 1rem;
+            color: #6b7280;
+        }
+        .prose ul {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+        .prose li {
+            margin-bottom: 0.5rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fa fa-file-text mr-2"></i>我的简历</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button id="userDropdownBtn" class="flex items-center space-x-2 text-white hover:text-gray-200 focus:outline-none">
+                        <span class="text-sm font-medium">{{ user.username }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- 下拉菜单 -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                        <a href="{% url 'chat' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-comments mr-2"></i>面试
+                        </a>
+                        <a href="{% url 'interview_history' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-history mr-2"></i>历史记录
+                        </a>
+                        <a href="{% url 'resume' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-file-text mr-2"></i>我的简历
+                        </a>
+                        <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-sign-out mr-2"></i>退出登录
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- 页面标题 -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">我的简历</h2>
+            <p class="text-gray-600">管理您的个人简历信息</p>
+        </div>
+        
+        <!-- 简历卡片 -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+            <!-- 卡片头部 -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fa fa-file-text text-white text-xl mr-3"></i>
+                        <h3 class="text-white font-semibold">简历预览</h3>
+                    </div>
+                    <div class="text-white text-sm opacity-90">
+                        <i class="fa fa-clock-o mr-1"></i>
+                        最后更新: {{ user.date_joined|date:"Y-m-d" }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 简历内容 -->
+            <div class="p-8">
+                {% if resume_content %}
+                    <div class="prose max-w-none">
+                        {{ resume_content|linebreaks }}
+                    </div>
+                {% else %}
+                    <div class="text-center py-16">
+                        <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fa fa-file-text text-4xl text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">暂无简历内容</h3>
+                        <p class="text-gray-500 mb-6">开始创建您的专业简历，展示您的技能和经验</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="{% url 'resume_edit' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-md">
+                                <i class="fa fa-plus mr-2"></i>
+                                创建简历
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- 卡片底部 -->
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                <div class="flex justify-between items-center">
+                    <a href="{% url 'chat' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                        <i class="fa fa-arrow-left mr-2"></i>
+                        返回面试
+                    </a>
+                    
+                    {% if resume_content %}
+                        <a href="{% url 'resume_edit' %}" class="inline-flex items-center px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-md">
+                            <i class="fa fa-edit mr-2"></i>
+                            编辑简历
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdownBtn = document.getElementById('userDropdownBtn');
+            const dropdown = document.getElementById('userDropdown');
+            
+            dropdownBtn.addEventListener('click', function() {
+                dropdown.classList.toggle('hidden');
+            });
+            
+            // 点击外部关闭下拉菜单
+            document.addEventListener('click', function(event) {
+                if (!dropdownBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

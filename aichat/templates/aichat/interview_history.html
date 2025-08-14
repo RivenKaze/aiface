@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史面试记录 - TalentScope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-completed {
+            background-color: #10b981;
+        }
+        .status-incomplete {
+            background-color: #f59e0b;
+        }
+        .status-interrupted {
+            background-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fa fa-history mr-2"></i>历史面试记录</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button id="userDropdownBtn" class="flex items-center space-x-2 text-white hover:text-gray-200 focus:outline-none">
+                        <span class="text-sm font-medium">{{ user.username }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- 下拉菜单 -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                        <a href="{% url 'chat' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-comments mr-2"></i>面试
+                        </a>
+                        <a href="{% url 'interview_history' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-history mr-2"></i>历史记录
+                        </a>
+                        <a href="{% url 'resume' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-file-text mr-2"></i>我的简历
+                        </a>
+                        <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa fa-sign-out mr-2"></i>退出登录
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4">
+        {% csrf_token %}
+        <!-- 返回按钮 -->
+        <div class="mb-6">
+            <a href="{% url 'chat' %}" class="inline-flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+                <i class="fa fa-arrow-left mr-2"></i>返回面试
+            </a>
+        </div>
+
+
+
+        <!-- 面试记录列表 -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-4 border-b">
+                <h2 class="text-xl font-semibold">面试记录</h2>
+            </div>
+            
+            {% if interview_records %}
+                <div class="divide-y">
+                    {% for record in interview_records %}
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                                                 <div class="flex items-center mb-2">
+                                     <span class="status-indicator {% if record.is_completed %}status-completed{% elif record.is_interrupted %}status-interrupted{% else %}status-incomplete{% endif %}"></span>
+                                     <span class="text-sm text-gray-500">
+                                         {% if record.is_completed %}已完成{% elif record.is_interrupted %}中途退出{% else %}进行中{% endif %}
+                                     </span>
+                                    <span class="mx-2 text-gray-300">|</span>
+                                    <span class="text-sm text-gray-500">{{ record.created_at|date:"Y-m-d H:i" }}</span>
+                                    {% if record.is_completed and record.completed_at %}
+                                        <span class="mx-2 text-gray-300">|</span>
+                                        <span class="text-sm text-gray-500">时长: {{ record.duration_minutes }}分钟</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <h3 class="font-medium text-gray-900">面试会话: {{ record.session_id }}</h3>
+                                    <p class="text-sm text-gray-600">轮次: {{ record.total_rounds }} | 问答对: {{ record.qa_pairs|length }}</p>
+                                </div>
+                                
+                                {% if record.is_completed and record.overall_score %}
+                                <div class="flex items-center space-x-4 text-sm">
+                                    <span class="flex items-center">
+                                        <i class="fa fa-star text-yellow-500 mr-1"></i>
+                                        评分: {{ record.overall_score|floatformat:1 }}
+                                    </span>
+                                    {% if record.strengths %}
+                                    <span class="text-green-600">
+                                        <i class="fa fa-thumbs-up mr-1"></i>
+                                        优势: {{ record.strengths|length }}项
+                                    </span>
+                                    {% endif %}
+                                    {% if record.weaknesses %}
+                                    <span class="text-red-600">
+                                        <i class="fa fa-exclamation-triangle mr-1"></i>
+                                        不足: {{ record.weaknesses|length }}项
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                <a href="{% url 'interview_detail' record.session_id %}" 
+                                   class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded transition-colors">
+                                    <i class="fa fa-eye mr-1"></i>查看详情
+                                </a>
+                                <button onclick="deleteInterviewRecord('{{ record.session_id }}')" 
+                                        class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white text-sm rounded transition-colors">
+                                    <i class="fa fa-trash mr-1"></i>删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="p-8 text-center">
+                    <i class="fa fa-history text-gray-400 text-4xl mb-4"></i>
+                    <p class="text-gray-500">暂无面试记录</p>
+                    <a href="{% url 'chat' %}" class="inline-block mt-4 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+                        开始第一次面试
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        // 用户下拉菜单
+        const userDropdownBtn = document.getElementById('userDropdownBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        
+        userDropdownBtn.addEventListener('click', function() {
+            userDropdown.classList.toggle('hidden');
+        });
+        
+        // 点击外部关闭下拉菜单
+        document.addEventListener('click', function(event) {
+            if (!userDropdownBtn.contains(event.target)) {
+                userDropdown.classList.add('hidden');
+            }
+        });
+
+        // 删除面试记录
+        async function deleteInterviewRecord(sessionId) {
+            if (!confirm('确定要删除这个面试记录吗？此操作不可恢复。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('{% url "delete_interview_history" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 删除成功，刷新页面
+                    alert('删除成功！');
+                    location.reload();
+                } else {
+                    alert('删除失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('删除面试记录失败:', error);
+                alert('删除失败：网络错误');
+            }
+        }
+    </script>
+</body>
+</html>
